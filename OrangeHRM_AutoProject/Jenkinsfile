@@ -1,0 +1,39 @@
+pipeline {
+    agent any
+    tools { maven 'Maven3' }
+    options {
+        skipDefaultCheckout(false)
+        timestamps()
+    }
+    stages {
+        stage('Checkout') {
+            steps {
+                // Replace with your repository URL
+                git url: 'https://github.com/<your-username>/OrangeHRM_AutoProject.git', branch: 'main'
+            }
+        }
+        stage('Build & Test') {
+            steps {
+                bat 'mvn -B clean test'
+            }
+        }
+        stage('Publish Extent Report') {
+            steps {
+                publishHTML (target: [
+                    allowMissing: false,
+                    alwaysLinkToLastBuild: true,
+                    keepAll: true,
+                    reportDir: 'test-output',
+                    reportFiles: 'ExtentReport.html',
+                    reportName: 'Extent HTML Report'
+                ])
+                archiveArtifacts artifacts: 'screenshots/**/*.png', onlyIfSuccessful: false, fingerprint: true
+            }
+        }
+    }
+    post {
+        always {
+            junit 'test-output/testng-results.xml'
+        }
+    }
+}

@@ -1,0 +1,11 @@
+# Maven
+/target/
+/test-output/
+/reports/*
+!/reports/.gitkeep
+/screenshots/*
+!/screenshots/.gitkeep
+.idea/
+*.iml
+*.log
+.DS_Store
